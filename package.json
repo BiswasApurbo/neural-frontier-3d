@@ -28,7 +28,6 @@
     "@types/three": "^0.188.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "mnist": "^1.1.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5",
