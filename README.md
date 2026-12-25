@@ -33,7 +33,7 @@ Then open http://localhost:3000.
 
 ## Deploy to Vercel
 
-Every page is static, so the defaults work.
+The live site deploys by itself on every push to `main`. To deploy your own copy, the defaults work, because every page is static.
 
 1. Open [vercel.com/new](https://vercel.com/new) and import this repository.
 2. Leave the framework preset (Next.js), build command and output settings as they are. Add no environment variables.
