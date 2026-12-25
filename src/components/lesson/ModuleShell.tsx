@@ -44,6 +44,8 @@ export function ModuleShell<S, E = never>(props: ModuleShellProps<S, E>) {
   const [index, setIndex] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
   const step = lesson[index];
+  const heading = useRef<HTMLHeadingElement>(null);
+  const seen = useAppState((s) => s.modules[slug]?.steps);
   const goalsMet = useAppState((s) => s.modules[slug]?.goals);
   const goalDone = step.goal && (step.goal.met || goalsMet?.includes(step.id));
 
@@ -55,7 +57,11 @@ export function ModuleShell<S, E = never>(props: ModuleShellProps<S, E>) {
   const go = (to: number) => {
     setIndex(to);
     lesson[to].setup?.();
-    panel.current?.scrollTo({ top: 0 });
+    // Once the new step is on screen, take the reader (and their screen reader) to its title.
+    requestAnimationFrame(() => {
+      panel.current?.scrollTo({ top: 0 });
+      heading.current?.focus();
+    });
   };
 
   const onKey = (e: KeyboardEvent) => {
@@ -77,10 +83,10 @@ export function ModuleShell<S, E = never>(props: ModuleShellProps<S, E>) {
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
       <SiteHeader title={meta.place} subtitle={meta.concept} />
-      <main className="grid flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,27rem)] lg:grid-rows-[minmax(0,1fr)_auto]">
+      <main id="main" tabIndex={-1} className="grid flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,27rem)] lg:grid-rows-[minmax(0,1fr)_auto]">
         <section
           aria-label="Scene"
-          className="sticky top-0 z-10 flex h-[46dvh] min-h-72 flex-col border-b border-line bg-ink lg:static lg:h-auto lg:min-h-0 lg:border-b-0"
+          className="sticky top-0 z-10 flex h-[46dvh] min-h-72 flex-col border-b border-line bg-ink [@media(max-height:560px)]:static lg:static lg:h-auto lg:min-h-0 lg:border-b-0"
         >
           <div className="relative min-h-0 flex-1">
             <Viewport
@@ -139,9 +145,15 @@ export function ModuleShell<S, E = never>(props: ModuleShellProps<S, E>) {
           >
             {tab === "Lesson" && (
               <div className="space-y-5">
-                <StepDots count={lesson.length} index={index} onPick={go} />
+                <StepDots seen={lesson.map((s) => !!seen?.includes(s.id))} index={index} onPick={go} />
                 <div>
-                  <h2 className="text-2xl font-semibold">{step.title}</h2>
+                  <h2
+                    ref={heading}
+                    tabIndex={-1}
+                    className="scroll-mt-[calc(46dvh+3.5rem)] text-2xl font-semibold focus:outline-none lg:scroll-mt-0"
+                  >
+                    {step.title}
+                  </h2>
                   <div className="prose-lesson mt-3">{step.body}</div>
                 </div>
                 {step.goal && (
@@ -192,25 +204,25 @@ export function ModuleShell<S, E = never>(props: ModuleShellProps<S, E>) {
   );
 }
 
-function StepDots(props: { count: number; index: number; onPick: (i: number) => void }) {
+function StepDots(props: { seen: boolean[]; index: number; onPick: (i: number) => void }) {
   return (
     <nav aria-label="Lesson steps" className="flex items-center gap-1">
-      {Array.from({ length: props.count }, (_, i) => (
+      {props.seen.map((seen, i) => (
         <button
           key={i}
           type="button"
-          aria-label={`Step ${i + 1}`}
+          aria-label={`Step ${i + 1}${seen ? ", read" : ""}`}
           aria-current={i === props.index ? "step" : undefined}
           onClick={() => props.onPick(i)}
           className="group grid h-7 flex-1 place-items-center"
         >
           <span
-            className={`h-1 w-full rounded-full ${i <= props.index ? "bg-amber" : "bg-line group-hover:bg-line-strong"}`}
+            className={`h-1 w-full rounded-full ${i === props.index ? "bg-amber" : seen ? "bg-line-strong" : "bg-line group-hover:bg-line-strong"}`}
           />
         </button>
       ))}
       <span className="tnum ml-2 text-sm text-muted">
-        {props.index + 1}/{props.count}
+        {props.index + 1}/{props.seen.length}
       </span>
     </nav>
   );

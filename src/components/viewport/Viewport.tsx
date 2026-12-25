@@ -110,14 +110,14 @@ export function Viewport<S, E = never>(props: ViewportProps<S, E>) {
             <ViewButton label="Zoom out" onClick={() => engine.current?.orbit(0, 0, 1.25)}>
               −
             </ViewButton>
-            <ViewButton label="Reset the camera" onClick={() => engine.current?.resetView()}>
+            <ViewButton label="Reset view of the camera" onClick={() => engine.current?.resetView()}>
               Reset view
             </ViewButton>
           </>
         )}
         {failure === null && (
           <ViewButton
-            label={flat ? "Switch to the 3D view" : "Switch to the flat 2D view"}
+            label={flat ? "3D view: switch to it" : "2D view: switch to the flat picture"}
             onClick={() => {
               setSlow(false);
               actions.setSettings({ quality: flat ? "auto" : "2d" });

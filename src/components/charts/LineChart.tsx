@@ -66,6 +66,7 @@ export function LineChart(props: LineChartProps) {
   }
   if (props.yMin !== undefined) y0 = scale(props.yMin);
   if (props.yMax !== undefined) y1 = scale(props.yMax);
+  const lastX = x1;
   if (x1 - x0 < 1e-9) x1 = x0 + 1;
   if (y1 - y0 < 1e-9) y1 = y0 + (Math.abs(y0) || 1) * 0.1;
 
@@ -87,7 +88,9 @@ export function LineChart(props: LineChartProps) {
     const x = ((e.clientX - r.left) / r.width) * W;
     setAt(x0 + ((x - PAD.l) / (W - PAD.l - PAD.r)) * (x1 - x0));
   };
-  const focus = at === null || !all.length ? null : nearest(all, at)!.x;
+  // Read the values under the pointer, or else at the marked position, or else the latest ones.
+  const wanted = at ?? props.markX;
+  const focus = wanted === undefined || !all.length ? null : nearest(all, wanted)!.x;
   const values = lines.map((s) => {
     const p = focus === null ? s.points[s.points.length - 1] : nearest(s.points, focus);
     return { name: s.name, color: s.color, dashed: s.dashed, text: p ? fy(p.y) : "–" };
@@ -124,7 +127,7 @@ export function LineChart(props: LineChartProps) {
             {fx(x0)}
           </text>
           <text x={W - PAD.r} y={height - 4} textAnchor="end" fontSize="11" fill="var(--color-muted)">
-            {`${props.xLabel} ${fx(x1)}`}
+            {`${props.xLabel} ${fx(lastX)}`}
           </text>
           {props.markX !== undefined && props.markX >= x0 && props.markX <= x1 && (
             <line

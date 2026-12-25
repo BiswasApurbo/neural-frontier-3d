@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/controls";
+import { achievements } from "@/content/achievements";
 import { modules } from "@/content/modules";
 import { actions, moduleFraction, useAppState } from "@/lib/state/store";
 
 export function ProgressView() {
   const progress = useAppState((s) => s.modules);
+  const have = useAppState((s) => s.achievements);
   const [asking, setAsking] = useState(false);
   const total = modules.reduce((sum, m) => sum + moduleFraction(progress[m.slug], m.steps), 0) / modules.length;
   return (
@@ -30,6 +32,26 @@ export function ProgressView() {
             </li>
           );
         })}
+      </ul>
+      <h2 className="mt-12 text-2xl font-semibold">Achievements</h2>
+      <p className="tnum mt-1 text-muted">
+        {achievements.filter((a) => have[a.id]).length} of {achievements.length} earned
+      </p>
+      <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
+        {achievements.map((a) => (
+          <li key={a.id} className="grid grid-cols-[1.75rem_1fr] border-t border-line py-3">
+            <span aria-hidden="true" className={have[a.id] ? "text-good" : "text-line-strong"}>
+              {have[a.id] ? "✓" : "○"}
+            </span>
+            <span>
+              <span className={`font-medium ${have[a.id] ? "" : "text-muted"}`}>
+                {a.name}
+                <span className="sr-only">{have[a.id] ? " (earned)" : " (not earned yet)"}</span>
+              </span>
+              <span className="block text-sm text-muted">{a.how}</span>
+            </span>
+          </li>
+        ))}
       </ul>
       <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-line pt-6">
         {asking ? (

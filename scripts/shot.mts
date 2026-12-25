@@ -1,6 +1,6 @@
 /**
  * Takes screenshots of a running site, for checking work by eye.
- *   npx tsx scripts/shot.ts <outDir> <baseUrl> <path>[@phone][+play] ...
+ *   npx tsx scripts/shot.mts <outDir> <baseUrl> <path>[@phone][+play] ...
  */
 import { mkdirSync } from "node:fs";
 import { chromium } from "@playwright/test";

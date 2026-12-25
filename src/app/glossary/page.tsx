@@ -13,7 +13,7 @@ export default function Glossary() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
         <h1 className="text-4xl font-bold">Glossary</h1>
         <p className="mt-3 text-lg text-muted">Plain words for the terms you meet along the way.</p>
         <dl className="mt-8">
