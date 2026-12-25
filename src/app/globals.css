@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+/*
+  One colour language across the whole book:
+  amber = the thing that is learning (and anything you can press)
+  blue  = what it is being compared with
+  coral = error, loss, danger      teal = correct, reached, safe
+  The six data colours were checked for colour-blind separation on --surface.
+*/
+@theme {
+  --color-ink: #0b1418;
+  --color-surface: #111d22;
+  --color-raised: #18282e;
+  --color-line: #294048;
+  --color-line-strong: #6b858a;
+  --color-text: #e9f0ea;
+  --color-muted: #a5b8b6;
+  --color-amber: #f0b248;
+  --color-amber-ink: #221604;
+  --color-data-amber: #cb8c20;
+  --color-data-blue: #4f93e6;
+  --color-data-coral: #e0604a;
+  --color-data-teal: #22a08f;
+  --color-data-violet: #9a7bea;
+  --color-data-olive: #7fa834;
+  --color-good: #4cc9b4;
+  --color-bad: #ff8d78;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-ink);
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.12;
+  text-wrap-style: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+button:not(:disabled),
+summary,
+label:has(input) {
+  cursor: pointer;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.prose-lesson p + p {
+  margin-top: 0.75rem;
+}
+
+.prose-lesson :is(h3) {
+  margin: 1.4rem 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.prose-lesson :is(ul, ol) {
+  margin: 0.6rem 0 0.6rem 1.15rem;
+  list-style: disc;
+}
+
+.prose-lesson ol {
+  list-style: decimal;
+}
+
+.prose-lesson li + li {
+  margin-top: 0.35rem;
+}
+
+/* Range inputs: a 28px hit area around a thin track. */
+.range {
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  --fill: 50%;
+}
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--color-amber) var(--fill),
+    var(--color-line) var(--fill)
+  );
+}
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+.range::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-amber);
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--color-text);
+  border: 3px solid var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-amber);
+}
+.range::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--color-text);
+  border: 3px solid var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-amber);
+}
+.range:disabled {
+  opacity: 0.45;
+}
+
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) *,
+  html:not([data-motion="full"]) *::before,
+  html:not([data-motion="full"]) *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
