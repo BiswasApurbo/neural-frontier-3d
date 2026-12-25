@@ -25,8 +25,9 @@ import { clamp } from "@/lib/ml/math";
 import { useSharedSetup, useSimLoop } from "@/lib/state/hooks";
 import { drawTerrain, tapTerrain } from "./draw";
 import { quiz } from "./quiz";
-import { createTerrain } from "./scene";
 import type { PlantTool, TerrainState } from "./surface";
+
+const loadScene = () => import("./scene").then((m) => m.createTerrain);
 
 type ModelId = "logistic" | "mlp" | "knn";
 
@@ -402,7 +403,7 @@ export function DecisionBoundary() {
       slug="decision-boundary"
       view={{
         state,
-        create3D: createTerrain,
+        create3D: loadScene,
         draw2D: drawTerrain,
         tap2D: tapTerrain,
         onEvent: (e) => act(e.x, e.y),

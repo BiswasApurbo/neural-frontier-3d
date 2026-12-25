@@ -1,0 +1,204 @@
+{
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+  "runMs": 2200,
+  "rows": [
+    {
+      "profile": "desktop",
+      "route": "/",
+      "jsKB": 375.8,
+      "jsFlatKB": 375.8,
+      "fps": 59.6,
+      "cpuMs": 1.53,
+      "idleFramesPerSecond": 60.5,
+      "drawCalls": 169,
+      "triangles": 92368
+    },
+    {
+      "profile": "desktop",
+      "route": "/learn/gradient-descent",
+      "jsKB": 339.7,
+      "jsFlatKB": 339.7,
+      "fps": 60.1,
+      "cpuMs": 0.47,
+      "idleFramesPerSecond": 59.6,
+      "drawCalls": 8,
+      "triangles": 27204
+    },
+    {
+      "profile": "desktop",
+      "route": "/learn/neural-network",
+      "jsKB": 362.4,
+      "jsFlatKB": 362.4,
+      "fps": 60.2,
+      "cpuMs": 0.59,
+      "idleFramesPerSecond": 60.7,
+      "drawCalls": 31,
+      "triangles": 48528
+    },
+    {
+      "profile": "desktop",
+      "route": "/learn/federated-learning",
+      "jsKB": 346.3,
+      "jsFlatKB": 346.3,
+      "fps": 60.1,
+      "cpuMs": 1.22,
+      "idleFramesPerSecond": 59.7,
+      "drawCalls": 68,
+      "triangles": 58216
+    },
+    {
+      "profile": "desktop",
+      "route": "/learn/attention",
+      "jsKB": 347.1,
+      "jsFlatKB": 347.1,
+      "fps": 60.2,
+      "cpuMs": 1.02,
+      "idleFramesPerSecond": 60.4,
+      "drawCalls": 83,
+      "triangles": 73674
+    },
+    {
+      "profile": "desktop",
+      "route": "/learn/overfitting",
+      "jsKB": 344.6,
+      "jsFlatKB": 344.6,
+      "fps": 60.1,
+      "cpuMs": 0.62,
+      "idleFramesPerSecond": 60.5,
+      "drawCalls": 12,
+      "triangles": 4212
+    },
+    {
+      "profile": "desktop",
+      "route": "/learn/clustering",
+      "jsKB": 345.1,
+      "jsFlatKB": 345.1,
+      "fps": 60.2,
+      "cpuMs": 0.82,
+      "idleFramesPerSecond": 59.6,
+      "drawCalls": 25,
+      "triangles": 138372
+    },
+    {
+      "profile": "desktop",
+      "route": "/learn/decision-boundary",
+      "jsKB": 344.6,
+      "jsFlatKB": 344.6,
+      "fps": 59.9,
+      "cpuMs": 1.79,
+      "idleFramesPerSecond": 60.5,
+      "drawCalls": 15,
+      "triangles": 62730
+    },
+    {
+      "profile": "desktop",
+      "route": "/learn/reinforcement-learning",
+      "jsKB": 345.8,
+      "jsFlatKB": 345.8,
+      "fps": 60.1,
+      "cpuMs": 0.64,
+      "idleFramesPerSecond": 59.6,
+      "drawCalls": 25,
+      "triangles": 4154
+    },
+    {
+      "profile": "phone",
+      "route": "/",
+      "jsKB": 375.8,
+      "jsFlatKB": 375.8,
+      "fps": 59.7,
+      "cpuMs": 1.44,
+      "idleFramesPerSecond": 60.7,
+      "drawCalls": 169,
+      "triangles": 92368
+    },
+    {
+      "profile": "phone",
+      "route": "/learn/gradient-descent",
+      "jsKB": 339.7,
+      "jsFlatKB": 339.7,
+      "fps": 60.1,
+      "cpuMs": 0.47,
+      "idleFramesPerSecond": 59.5,
+      "drawCalls": 8,
+      "triangles": 27228
+    },
+    {
+      "profile": "phone",
+      "route": "/learn/neural-network",
+      "jsKB": 362.4,
+      "jsFlatKB": 362.4,
+      "fps": 59.8,
+      "cpuMs": 0.59,
+      "idleFramesPerSecond": 59.5,
+      "drawCalls": 31,
+      "triangles": 48528
+    },
+    {
+      "profile": "phone",
+      "route": "/learn/federated-learning",
+      "jsKB": 346.3,
+      "jsFlatKB": 346.3,
+      "fps": 60.2,
+      "cpuMs": 0.87,
+      "idleFramesPerSecond": 59.5,
+      "drawCalls": 66,
+      "triangles": 57832
+    },
+    {
+      "profile": "phone",
+      "route": "/learn/attention",
+      "jsKB": 347.1,
+      "jsFlatKB": 347.1,
+      "fps": 60.2,
+      "cpuMs": 1.01,
+      "idleFramesPerSecond": 59.8,
+      "drawCalls": 85,
+      "triangles": 73772
+    },
+    {
+      "profile": "phone",
+      "route": "/learn/overfitting",
+      "jsKB": 344.6,
+      "jsFlatKB": 344.6,
+      "fps": 60.2,
+      "cpuMs": 0.62,
+      "idleFramesPerSecond": 60.6,
+      "drawCalls": 15,
+      "triangles": 5182
+    },
+    {
+      "profile": "phone",
+      "route": "/learn/clustering",
+      "jsKB": 345.1,
+      "jsFlatKB": 345.1,
+      "fps": 60,
+      "cpuMs": 0.81,
+      "idleFramesPerSecond": 59.7,
+      "drawCalls": 25,
+      "triangles": 138372
+    },
+    {
+      "profile": "phone",
+      "route": "/learn/decision-boundary",
+      "jsKB": 344.6,
+      "jsFlatKB": 344.6,
+      "fps": 60,
+      "cpuMs": 1.79,
+      "idleFramesPerSecond": 59.5,
+      "drawCalls": 15,
+      "triangles": 62730
+    },
+    {
+      "profile": "phone",
+      "route": "/learn/reinforcement-learning",
+      "jsKB": 345.8,
+      "jsFlatKB": 345.8,
+      "fps": 59.9,
+      "cpuMs": 0.67,
+      "idleFramesPerSecond": 59.6,
+      "drawCalls": 25,
+      "triangles": 4159
+    }
+  ]
+}

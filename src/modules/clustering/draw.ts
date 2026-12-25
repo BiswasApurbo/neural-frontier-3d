@@ -3,7 +3,7 @@ import { dot, paintField, squareIn, strokePath } from "@/lib/draw2d";
 import type { Draw2D, Tap2D } from "@/lib/engine/types";
 import { NONE, nearest, type Point } from "@/lib/ml/kmeans";
 import { EDGE, SHORE, crowding } from "./land";
-import { NAMES, type IslandEvent, type IslandState } from "./scene";
+import { NAMES, type IslandEvent, type IslandState } from "./shared";
 
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const inks = categorical.map(rgb);

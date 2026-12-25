@@ -159,12 +159,13 @@ export function ControlGroup(props: { title: string; children: ReactNode; closed
 }
 
 /** One live number with its name. `tone` adds a colour, the words carry the meaning. */
-export function Stat(props: { label: string; value: string; tone?: "good" | "bad" }) {
+export function Stat(props: { label: string; value: string; note?: string; tone?: "good" | "bad" }) {
   const ink = props.tone === "good" ? "text-good" : props.tone === "bad" ? "text-bad" : "text-text";
   return (
     <div className="min-w-20">
       <dt className="text-sm text-muted">{props.label}</dt>
       <dd className={`tnum text-lg font-semibold leading-tight ${ink}`}>{props.value}</dd>
+      {props.note && <dd className="tnum text-sm text-muted">{props.note}</dd>}
     </div>
   );
 }

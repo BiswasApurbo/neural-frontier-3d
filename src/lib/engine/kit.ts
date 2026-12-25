@@ -66,6 +66,13 @@ export class Label extends Sprite {
     this.setText(text);
   }
 
+  /** Draws the same text again, for when the web font arrives late. */
+  redraw() {
+    const text = this.text;
+    this.text = "";
+    this.setText(text);
+  }
+
   setText(text: string, color = this.ink) {
     if (text === this.text && color === this.ink) return;
     this.text = text;

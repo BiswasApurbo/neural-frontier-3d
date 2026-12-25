@@ -21,8 +21,9 @@ import { useSharedSetup, useSimLoop } from "@/lib/state/hooks";
 import { drawArchipelago, tapArchipelago } from "./draw";
 import { IslandTable, KindLegend } from "./IslandTable";
 import { quiz } from "./quiz";
-import { createArchipelago } from "./scene";
 import { bytes, percent } from "./shared";
+
+const loadScene = () => import("./scene").then((m) => m.createArchipelago);
 
 const camera = {
   position: [0, 14.4, 11.2] as [number, number, number],
@@ -306,7 +307,7 @@ export function FederatedLearning() {
       slug="federated-learning"
       view={{
         state,
-        create3D: createArchipelago,
+        create3D: loadScene,
         draw2D: drawArchipelago,
         tap2D: tapArchipelago,
         onEvent: (e) => setSelected(e.island),

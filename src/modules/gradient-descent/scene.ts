@@ -4,33 +4,11 @@ import { hitObject } from "@/lib/engine/engine";
 import { FatLines, type Point3 } from "@/lib/engine/fatlines";
 import { Label, Terrain, createFloor, glow } from "@/lib/engine/kit";
 import type { CreateScene } from "@/lib/engine/types";
-import { RANGE, landscapes, type LandscapeId, type Run, type Vec2 } from "@/lib/ml/gradient";
-
-export interface ValleyState {
-  land: LandscapeId;
-  run: Run;
-  previous: Run | null;
-  learningRate: number;
-}
-export type ValleyEvent = { type: "drop"; w: Vec2 };
+import { RANGE, landscapes, type LandscapeId, type Vec2 } from "@/lib/ml/gradient";
+import { TOP, heightOf, type ValleyEvent, type ValleyState } from "./shared";
 
 /** World units per parameter unit. */
 const SCALE = 2;
-const TOP = 3.6;
-
-/** Heights are the true loss, scaled so every landscape fits the same table. */
-export function heightOf(id: LandscapeId): (x: number, y: number) => number {
-  const { loss } = landscapes[id];
-  let lo = Infinity;
-  let hi = -Infinity;
-  for (let i = 0; i <= 60; i++)
-    for (let j = 0; j <= 60; j++) {
-      const v = loss([(i / 30 - 1) * RANGE, (j / 30 - 1) * RANGE]);
-      lo = Math.min(lo, v);
-      hi = Math.max(hi, v);
-    }
-  return (x, y) => Math.min(((loss([x, y]) - lo) / (hi - lo)) * TOP, TOP * 1.6);
-}
 
 export const createValley: CreateScene<ValleyState, ValleyEvent> = ({ engine, scene, emit }, initial) => {
   scene.add(createFloor(24, 1, -0.05));

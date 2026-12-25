@@ -38,8 +38,9 @@ import {
 import { useSharedSetup, useSimLoop } from "@/lib/state/hooks";
 import { drawMaze, tapMaze } from "./draw";
 import { quiz } from "./quiz";
-import { createMaze } from "./scene";
 import type { MazeState } from "./world";
+
+const loadScene = () => import("./scene").then((m) => m.createMaze);
 
 const MAZES = Object.entries(mazes).map(([value, m]) => ({ value: value as MazeId, label: m.name }));
 const TOOLS: { value: Tool; label: string }[] = [
@@ -395,7 +396,7 @@ export function ReinforcementLearning() {
       slug="reinforcement-learning"
       view={{
         state,
-        create3D: createMaze,
+        create3D: loadScene,
         draw2D: drawMaze,
         tap2D: tapMaze,
         onEvent: (e) => edit(e.cell),
@@ -414,10 +415,12 @@ export function ReinforcementLearning() {
           <Stats>
             <Stat label="Episodes" value={String(learner.episode)} />
             <Stat label="Random" value={percent(epsilonAt(cfg, learner.episode))} />
-            <div className="w-full">
-              <Stat label="Best route" value={routeText} tone={path.end === "goal" ? "good" : path.end === "trap" ? "bad" : undefined} />
-              <p className="tnum text-sm text-muted">{shortest ? `Shortest is ${shortest.length - 1}` : "No safe way exists"}</p>
-            </div>
+            <Stat
+              label="Best route"
+              value={routeText}
+              note={shortest ? `Shortest is ${shortest.length - 1}` : "No safe way exists"}
+              tone={path.end === "goal" ? "good" : path.end === "trap" ? "bad" : undefined}
+            />
           </Stats>
           <div className="grid min-w-0 gap-4 md:grid-cols-2">
             <LineChart

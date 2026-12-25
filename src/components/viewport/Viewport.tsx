@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from "react";
-import { Engine, type CameraSetup } from "@/lib/engine/engine";
+import type { CameraSetup, Engine } from "@/lib/engine/engine";
 import type { CreateScene, Draw2D, SceneView, Tap2D } from "@/lib/engine/types";
 import { useHydrated, useReducedMotion } from "@/lib/state/hooks";
 import { actions, useAppState, type QualitySetting } from "@/lib/state/store";
@@ -15,7 +15,8 @@ declare global {
 
 export interface ViewportProps<S, E> {
   state: S;
-  create3D: CreateScene<S, E>;
+  /** Loads the 3D scene. It arrives separately, so the page and the flat view never wait for three.js. */
+  create3D: () => Promise<CreateScene<S, E>>;
   draw2D: Draw2D<S>;
   tap2D?: Tap2D<S, E>;
   onEvent?: (event: E) => void;
@@ -202,11 +203,14 @@ function SolidView<S, E>({ quality, engineRef, onFail, onSlow, ...props }: Solid
   const fail = useEffectEvent(onFail);
   const slow = useEffectEvent(onSlow);
 
-  const build = useEffectEvent((el: HTMLElement) => {
+  const [loading, setLoading] = useState(true);
+
+  const load = useEffectEvent(() => Promise.all([import("@/lib/engine/engine"), props.create3D()]));
+  const build = useEffectEvent((el: HTMLElement, [{ Engine: Create }, create]: Awaited<ReturnType<typeof load>>) => {
     let scene: SceneView<S> | null = null;
     let engine: Engine;
     try {
-      engine = new Engine({
+      engine = new Create({
         host: el,
         camera: props.camera,
         pageScroll: props.pageScroll,
@@ -214,17 +218,22 @@ function SolidView<S, E>({ quality, engineRef, onFail, onSlow, ...props }: Solid
         tier: quality === "low" ? 3 : 0,
         reducedMotion,
         onFrame: (dt, time) => scene?.frame?.(dt, time),
-        onTap: (ray) => scene?.tap?.(ray),
-        onHover: (ray) => scene?.hover?.(ray),
+        onTap: (ray) => {
+          scene?.tap?.(ray);
+          engine.invalidate();
+        },
+        onHover: (ray) => {
+          scene?.hover?.(ray);
+          engine.invalidate();
+        },
         onStruggling: () => slow(),
         onLost: () => fail("The graphics system stopped responding."),
       });
     } catch {
-      // State cannot be set while an effect is being set up.
-      queueMicrotask(() => fail("This browser could not start 3D graphics."));
+      fail("This browser could not start 3D graphics.");
       return null;
     }
-    scene = props.create3D({ engine, scene: engine.scene, emit: (e) => emit(e) }, props.state);
+    scene = create({ engine, scene: engine.scene, emit: (e) => emit(e) }, props.state);
     scene.update(props.state);
     view.current = scene;
     engineRef.current = engine;
@@ -233,8 +242,20 @@ function SolidView<S, E>({ quality, engineRef, onFail, onSlow, ...props }: Solid
   });
 
   useEffect(() => {
-    const engine = host.current && build(host.current);
+    let engine: Engine | null = null;
+    let gone = false;
+    load().then(
+      (parts) => {
+        if (gone || !host.current) return;
+        engine = build(host.current, parts);
+        setLoading(false);
+      },
+      () => {
+        if (!gone) fail("The 3D scene could not be downloaded.");
+      },
+    );
     return () => {
+      gone = true;
       view.current = null;
       engineRef.current = null;
       if (engine && window.__nf3d?.engine === engine) delete window.__nf3d;
@@ -244,13 +265,21 @@ function SolidView<S, E>({ quality, engineRef, onFail, onSlow, ...props }: Solid
 
   useEffect(() => {
     view.current?.update(props.state);
-  }, [props.state]);
+    engineRef.current?.invalidate();
+  }, [engineRef, props.state]);
 
   useEffect(() => {
     engineRef.current?.setReducedMotion(reducedMotion);
   }, [engineRef, reducedMotion]);
 
-  return <div ref={host} className="absolute inset-0 cursor-grab active:cursor-grabbing" />;
+  return (
+    <>
+      <div ref={host} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
+      {loading && (
+        <p className="absolute inset-0 grid place-items-center text-sm text-muted">Loading the scene</p>
+      )}
+    </>
+  );
 }
 
 function FlatView<S, E>({ state, draw2D, tap2D, onEvent }: ViewportProps<S, E>) {

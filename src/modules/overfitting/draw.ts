@@ -2,7 +2,7 @@ import { hex } from "@/lib/colors";
 import { dot } from "@/lib/draw2d";
 import type { Draw2D, Tap2D } from "@/lib/engine/types";
 import { MAX_DEGREE, predict, shapes, type Point } from "@/lib/ml/regression";
-import { CLIP, health, type GardenEvent, type GardenState } from "./scene";
+import { CLIP, health, type GardenEvent, type GardenState } from "./shared";
 
 interface Size {
   w: number;

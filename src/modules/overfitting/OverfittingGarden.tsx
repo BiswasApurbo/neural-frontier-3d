@@ -22,7 +22,9 @@ import {
 import { useSharedSetup, useSimLoop } from "@/lib/state/hooks";
 import { drawGarden, tapGarden } from "./draw";
 import { quiz } from "./quiz";
-import { CLIP, MAX_OTHERS, MAX_POINTS, createGarden } from "./scene";
+import { CLIP, MAX_OTHERS, MAX_POINTS } from "./shared";
+
+const loadScene = () => import("./scene").then((m) => m.createGarden);
 
 const SHAPES = Object.entries(shapes).map(([value, s]) => ({ value: value as ShapeId, label: s.name }));
 /** Smoothing strengths. Each notch is roughly three times the last. */
@@ -273,7 +275,7 @@ export function OverfittingGarden() {
       slug="overfitting"
       view={{
         state,
-        create3D: createGarden,
+        create3D: loadScene,
         draw2D: drawGarden,
         tap2D: tapGarden,
         onEvent: (e) => pick(e.degree),

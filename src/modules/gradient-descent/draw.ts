@@ -2,7 +2,7 @@ import { heightStops, hex, rampRgb } from "@/lib/colors";
 import { dot, paintField, squareIn, strokePath } from "@/lib/draw2d";
 import type { Draw2D, Tap2D } from "@/lib/engine/types";
 import { RANGE, landscapes, type LandscapeId, type Vec2 } from "@/lib/ml/gradient";
-import { heightOf, type ValleyEvent, type ValleyState } from "./scene";
+import { TOP, heightOf, type ValleyEvent, type ValleyState } from "./shared";
 
 const pictures = new Map<LandscapeId, HTMLCanvasElement>();
 
@@ -13,7 +13,7 @@ export const drawValley: Draw2D<ValleyState> = (g, size, state) => {
     const height = heightOf(state.land);
     // Rounding the height into bands draws the contour lines of a map.
     picture = paintField(260, 260, (u, v) => {
-      const h = height((u * 2 - 1) * RANGE, (v * 2 - 1) * RANGE) / 3.6;
+      const h = height((u * 2 - 1) * RANGE, (v * 2 - 1) * RANGE) / TOP;
       return rampRgb(heightStops, Math.floor(h * 16) / 16);
     });
     pictures.set(state.land, picture);

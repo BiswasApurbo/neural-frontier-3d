@@ -17,6 +17,7 @@ import {
   type Object3D,
   type Raycaster,
 } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { modules } from "@/content/modules";
 import { hex } from "@/lib/colors";
 import { hitObject } from "@/lib/engine/engine";
@@ -39,8 +40,26 @@ const part = (g: BufferGeometry, m: Material, x = 0, y = 0, z = 0) => {
   return mesh;
 };
 
+/** Joins the parts that share a material, so a whole model takes a few draw calls instead of dozens. */
+function joined(model: Group): Group {
+  const parts = new Map<Material, BufferGeometry[]>();
+  for (const mesh of model.children as Mesh<BufferGeometry, Material>[]) {
+    mesh.updateMatrix();
+    const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+    g.applyMatrix4(mesh.matrix);
+    mesh.geometry.dispose();
+    parts.set(mesh.material, [...(parts.get(mesh.material) ?? []), g]);
+  }
+  const out = new Group();
+  for (const [material, list] of parts) {
+    out.add(part(mergeGeometries(list), material));
+    list.forEach((g) => g.dispose());
+  }
+  return out;
+}
+
 /** A small model for each place, made only from simple shapes. */
-function landmark(slug: string): Object3D {
+function landmark(slug: string): Group {
   const g = new Group();
   const stone = matte("#cfd8cf");
   const dark = matte("#3a545b");
@@ -91,16 +110,18 @@ function landmark(slug: string): Object3D {
     case "clustering":
       [[-0.55, 0.3], [0.5, 0.45], [0.05, -0.55]].forEach(([x, z], i) => {
         const inks = [hex.amber, hex.blue, hex.teal];
+        const paint = matte(inks[i]);
         add(part(new CylinderGeometry(0.07, 0.12, 0.8, 12), stone, x, 0.4, z), part(new SphereGeometry(0.13, 16, 10), glow(inks[i], 0.8), x, 0.88, z));
         for (let k = 0; k < 5; k++)
-          add(part(new SphereGeometry(0.06, 8, 6), matte(inks[i]), x + Math.cos(k * 2.4) * 0.28, 0.06, z + Math.sin(k * 2.4) * 0.28));
+          add(part(new SphereGeometry(0.06, 8, 6), paint, x + Math.cos(k * 2.4) * 0.28, 0.06, z + Math.sin(k * 2.4) * 0.28));
       });
       break;
     case "decision-boundary": {
       const hill = part(new ConeGeometry(0.85, 0.95, 40, 8), matte(hex.dataAmber), -0.3, 0.45);
       addContours(hill.material as MeshStandardMaterial, 0.15);
+      const blue = matte(hex.blue);
       const wall = part(new BoxGeometry(0.05, 0.7, 1.7), new MeshStandardMaterial({ color: hex.text, transparent: true, opacity: 0.5 }), 0.62, 0.35);
-      add(hill, wall, part(new SphereGeometry(0.1, 12, 8), matte(hex.blue), 0.95, 0.1, 0.35), part(new SphereGeometry(0.1, 12, 8), matte(hex.blue), 1, 0.1, -0.3));
+      add(hill, wall, part(new SphereGeometry(0.1, 12, 8), blue, 0.95, 0.1, 0.35), part(new SphereGeometry(0.1, 12, 8), blue, 1, 0.1, -0.3));
       break;
     }
     case "reinforcement-learning": {
@@ -112,7 +133,7 @@ function landmark(slug: string): Object3D {
       break;
     }
   }
-  return g;
+  return joined(g);
 }
 
 export const createHomeScene: CreateScene<HomeState, HomeEvent> = ({ engine, scene, emit }) => {

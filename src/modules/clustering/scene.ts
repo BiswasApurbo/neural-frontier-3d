@@ -21,21 +21,9 @@ import { hitObject } from "@/lib/engine/engine";
 import { FatLines, type Segment } from "@/lib/engine/fatlines";
 import { Label, Terrain, addContours, createFloor, glow, matte } from "@/lib/engine/kit";
 import type { CreateScene } from "@/lib/engine/types";
-import { MAX_K, NONE, type Cloud, type KMeans, type Point } from "@/lib/ml/kmeans";
+import { MAX_K, NONE, type Point } from "@/lib/ml/kmeans";
 import { EDGE, SHORE, crowding } from "./land";
-
-export interface IslandState {
-  cloud: Cloud;
-  run: KMeans;
-  /** Where the keyboard would drop a point. Null until it is used. */
-  cursor: Point | null;
-  showKinds: boolean;
-  showBeams: boolean;
-}
-export type IslandEvent = { type: "add"; at: Point };
-
-export const MAX_POINTS = 240;
-export const NAMES = ["A", "B", "C", "D", "E", "F"] as const;
+import { MAX_POINTS, NAMES, type IslandEvent, type IslandState } from "./shared";
 
 /** World units per map unit. */
 const S = 6;

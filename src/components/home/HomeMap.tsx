@@ -7,7 +7,8 @@ import { Viewport } from "@/components/viewport/Viewport";
 import { modules } from "@/content/modules";
 import { moduleFraction, useAppState } from "@/lib/state/store";
 import { drawHome, tapHome } from "./draw";
-import { createHomeScene } from "./scene";
+
+const loadScene = () => import("./scene").then((m) => m.createHomeScene);
 
 const camera = {
   position: [0, 15.5, 18.5] as [number, number, number],
@@ -38,7 +39,7 @@ export function HomeMap() {
       <section className="relative h-[calc(100svh-7rem)] max-h-[42rem] min-h-[34rem] sm:max-h-[60rem]" aria-label="Map of the eight places">
         <Viewport
           state={state}
-          create3D={createHomeScene}
+          create3D={loadScene}
           draw2D={drawHome}
           tap2D={tapHome}
           onEvent={(e) => (e.type === "open" ? router.push(`/learn/${e.slug}`) : setPointed(e.slug))}

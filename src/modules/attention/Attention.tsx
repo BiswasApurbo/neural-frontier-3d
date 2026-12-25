@@ -10,9 +10,10 @@ import { MAX_WORDS, describeWord, splitWords } from "@/lib/ml/words";
 import { useSharedSetup, useSimLoop } from "@/lib/state/hooks";
 import { drawObservatory, tapObservatory } from "./draw";
 import { quiz } from "./quiz";
-import { createObservatory } from "./scene";
 import { ALL, BLEND, COMPARE, SHARE, STAGES, headColor, recipe, score, share } from "./shared";
 import { Blend, HeatTable, Shares, WordCard, Working } from "./tables";
+
+const loadScene = () => import("./scene").then((m) => m.createObservatory);
 
 const camera = {
   position: [0, 5.3, 11.6] as [number, number, number],
@@ -333,7 +334,7 @@ export function Attention() {
       slug="attention"
       view={{
         state,
-        create3D: createObservatory,
+        create3D: loadScene,
         draw2D: drawObservatory,
         tap2D: tapObservatory,
         onEvent: (e) => pick(e.word),

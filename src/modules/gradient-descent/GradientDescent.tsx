@@ -19,7 +19,8 @@ import { clamp } from "@/lib/ml/math";
 import { useSharedSetup, useSimLoop } from "@/lib/state/hooks";
 import { drawValley, tapValley } from "./draw";
 import { quiz } from "./quiz";
-import { createValley } from "./scene";
+
+const loadScene = () => import("./scene").then((m) => m.createValley);
 
 const LANDS = Object.entries(landscapes).map(([value, l]) => ({ value: value as LandscapeId, label: l.name }));
 const camera = {
@@ -237,7 +238,7 @@ export function GradientDescent() {
       slug="gradient-descent"
       view={{
         state,
-        create3D: createValley,
+        create3D: loadScene,
         draw2D: drawValley,
         tap2D: tapValley,
         onEvent: (e) => drop(e.w),

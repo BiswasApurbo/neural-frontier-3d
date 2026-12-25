@@ -17,7 +17,10 @@ const test = base.extend<{ quiet: void }>({
 });
 
 const view = (page: Page) => page.getByTestId("viewport");
-const ready = (page: Page, mode: "3d" | "2d" = "3d") => expect(view(page)).toHaveAttribute("data-mode", mode);
+const ready = async (page: Page, mode: "3d" | "2d" = "3d") => {
+  await expect(view(page)).toHaveAttribute("data-mode", mode);
+  if (mode === "3d") await page.waitForFunction(() => window.__nf3d);
+};
 const engine = (page: Page) =>
   page.evaluate(() => {
     const { engine: e, stats } = window.__nf3d!;

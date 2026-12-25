@@ -15,7 +15,8 @@ import {
   networkInput, samples, samplesRight, stroke, teach, testAccuracy, testedOn, trained, trainedOn, untrained, type Selected,
 } from "./model";
 import { quiz } from "./quiz";
-import { createCathedral } from "./scene";
+
+const loadScene = () => import("./scene").then((m) => m.createCathedral);
 
 const camera = {
   position: [-8.2, 7.4, 12.6] as [number, number, number],
@@ -327,7 +328,7 @@ export function NeuralNetwork() {
       slug="neural-network"
       view={{
         state: view,
-        create3D: createCathedral,
+        create3D: loadScene,
         draw2D: drawCathedral,
         tap2D: tapCathedral,
         onEvent: (e) => setSelected(e.at),

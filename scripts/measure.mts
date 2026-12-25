@@ -1,12 +1,13 @@
 /**
- * Measures the production build, one route at a time so runs do not disturb each other.
+ * Measures the production build, one route at a time so timings do not disturb each other.
  *
  *   npm run build && npx next start -p 4330
  *   npx tsx scripts/measure.mts http://localhost:4330 docs/measurements/after.json
  *
- * For each route: compressed JavaScript downloaded, frame rate and CPU time per
+ * For each route: compressed JavaScript downloaded with the 3D view and with the flat view, frame rate and CPU time per
  * frame while the module runs, frames drawn while nothing moves, and scene size.
- * The phone profile slows the processor down four times.
+ * The phone profile is a phone-size screen with three pixels per point on this same computer, not a real phone.
+ * Chrome's processor slowdown is not used: it hardly touches work this short, so its numbers would mislead.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -16,28 +17,44 @@ import { modules } from "../src/content/modules";
 const [base, out] = process.argv.slice(2);
 const routes = ["/", ...modules.map((m) => `/learn/${m.slug}`)];
 const profiles = {
-  desktop: { page: { viewport: { width: 1440, height: 860 }, deviceScaleFactor: 2 }, slow: 1 },
-  phone: { page: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }, slow: 4 },
+  desktop: { page: { viewport: { width: 1440, height: 860 }, deviceScaleFactor: 2 } },
+  phone: { page: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } },
 };
-const RUN_MS = 2600;
-const IDLE_MS = 1000;
+const RUN_MS = 2200;
+const IDLE_MS = 800;
 
 const browser = await chromium.launch({ channel: "chromium", args: ["--use-angle=metal"] });
 const rows: Record<string, unknown>[] = [];
 let gpu = "";
+/** Compressed bytes of every script a page downloads. Sizes do not depend on timing, so these run together. */
+async function scripts(url: string) {
+  const page = await browser.newPage();
+  await page.goto(url, { waitUntil: "networkidle" });
+  if (!url.endsWith("view=2d")) await page.waitForFunction(() => window.__nf3d);
+  const bytes = await page.evaluate(() =>
+    (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+      .filter((r) => new URL(r.name).pathname.endsWith(".js"))
+      .reduce((n, r) => n + r.encodedBodySize, 0),
+  );
+  await page.close();
+  return Number((bytes / 1024).toFixed(1));
+}
+const sizes = new Map<string, { jsKB: number; jsFlatKB: number }>();
+for (let i = 0; i < routes.length; i += 3)
+  await Promise.all(
+    routes.slice(i, i + 3).map(async (r) =>
+      sizes.set(r, { jsKB: await scripts(base + r), jsFlatKB: await scripts(`${base}${r}?view=2d`) }),
+    ),
+  );
+
 for (const [profile, p] of Object.entries(profiles))
   for (const route of routes) {
     const page = await browser.newPage(p.page);
-    await page.goto(base + route, { waitUntil: "networkidle" });
+    // tsx wraps named functions in a helper that does not exist inside the page.
+    await page.addInitScript("globalThis.__name = (f) => f");
+    await page.goto(base + route, { waitUntil: "load" });
     await page.waitForFunction(() => window.__nf3d);
-    const js = await page.evaluate(() =>
-      (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
-        .filter((r) => new URL(r.name).pathname.endsWith(".js"))
-        .reduce((n, r) => n + r.encodedBodySize, 0),
-    );
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: p.slow });
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1300);
 
     /** Counts drawn frames, and samples the engine's own CPU timing once a second. */
     const sample = (ms: number) =>
@@ -90,7 +107,7 @@ for (const [profile, p] of Object.entries(profiles))
     });
     const row = {
       profile, route,
-      jsKB: Number((js / 1024).toFixed(1)),
+      ...sizes.get(route)!,
       fps: Number(busy.page.toFixed(1)),
       cpuMs: Number(busy.cpuMs.toFixed(2)),
       idleFramesPerSecond: Number(idle.drawn.toFixed(1)),

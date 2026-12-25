@@ -26,7 +26,9 @@ import { clamp } from "@/lib/ml/math";
 import { useSharedSetup, useSimLoop } from "@/lib/state/hooks";
 import { drawIslands, tapIslands } from "./draw";
 import { quiz } from "./quiz";
-import { NAMES, createIslands } from "./scene";
+import { NAMES } from "./shared";
+
+const loadScene = () => import("./scene").then((m) => m.createIslands);
 
 const DATA = Object.entries(datasets).map(([value, d]) => ({ value: value as DatasetId, label: d.name }));
 const STARTS = [
@@ -304,7 +306,7 @@ export function ClusteringIslands() {
       slug="clustering"
       view={{
         state,
-        create3D: createIslands,
+        create3D: loadScene,
         draw2D: drawIslands,
         tap2D: tapIslands,
         onEvent: (e) => add(e.at),

@@ -86,6 +86,10 @@ export class Engine {
   private quality: QualityState;
   private raf = 0;
   private onScreen = true;
+  /** Something changed that a frame has not shown yet. */
+  private dirty = true;
+  /** Frames in a row that changed nothing. */
+  private quiet = 0;
   private last = 0;
   private time = 0;
   private windowStart = 0;
@@ -146,7 +150,11 @@ export class Engine {
       c.enablePan = false;
       canvas.style.touchAction = "pan-y";
     }
-    c.addEventListener("start", () => (this.glide = null));
+    c.addEventListener("start", () => {
+      this.glide = null;
+      this.invalidate();
+    });
+    c.addEventListener("change", () => this.invalidate());
     this.controls = c;
 
     this.listen(canvas);
@@ -200,6 +208,15 @@ export class Engine {
       { signal },
     );
     document.addEventListener("visibilitychange", () => this.wake(), { signal });
+    // Labels drawn before the web font arrived used a stand-in: draw them again.
+    document.fonts.addEventListener(
+      "loadingdone",
+      () => {
+        this.scene.traverse((o) => (o as { redraw?: () => void }).redraw?.());
+        this.invalidate();
+      },
+      { signal },
+    );
   }
 
   private aim(e: PointerEvent): Raycaster {
@@ -211,6 +228,12 @@ export class Engine {
     return this.ray;
   }
 
+  /** Asks for a new frame. The loop sleeps while nothing moves, so call this after any change. */
+  invalidate() {
+    this.dirty = true;
+    this.wake();
+  }
+
   /** Starts the loop unless the canvas is hidden or it already runs. */
   private wake() {
     if (this.disposed) return;
@@ -219,8 +242,9 @@ export class Engine {
       cancelAnimationFrame(this.raf);
       this.raf = 0;
     } else if (!this.raf) {
-      this.last = this.windowStart = performance.now();
-      this.windowFrames = this.windowCpu = 0;
+      this.last = performance.now();
+      this.quiet = 0;
+      this.startWindow(this.last);
       this.raf = requestAnimationFrame(this.loop);
     }
   }
@@ -231,27 +255,42 @@ export class Engine {
     this.last = now;
     this.time += dt;
     const t0 = performance.now();
-    this.opts.onFrame(dt, this.time);
-    this.moveCamera(dt);
-    this.renderer.render(this.scene, this.camera);
-    this.windowCpu += performance.now() - t0;
-    this.measure(now);
+    const moving = this.opts.onFrame(dt, this.time) === true;
+    const turning = this.moveCamera(dt);
+    if (moving || turning || this.dirty) {
+      this.dirty = false;
+      this.quiet = 0;
+      this.renderer.render(this.scene, this.camera);
+      this.windowCpu += performance.now() - t0;
+      this.measure(now);
+      return;
+    }
+    // A pause is not a slow frame: start timing again after it.
+    this.startWindow(now);
+    if (++this.quiet > 2) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    }
   };
+
+  private startWindow(now: number) {
+    this.windowStart = now;
+    this.windowFrames = this.windowCpu = 0;
+  }
 
   private measure(now: number) {
     const s = this.stats;
     s.frames++;
+    s.drawCalls = this.renderer.info.render.calls;
+    s.triangles = this.renderer.info.render.triangles;
+    s.geometries = this.renderer.info.memory.geometries;
+    s.textures = this.renderer.info.memory.textures;
     this.windowFrames++;
     const span = now - this.windowStart;
     if (span < 1000) return;
     s.fps = (this.windowFrames * 1000) / span;
     s.cpuMs = this.windowCpu / this.windowFrames;
-    s.drawCalls = this.renderer.info.render.calls;
-    s.triangles = this.renderer.info.render.triangles;
-    s.geometries = this.renderer.info.memory.geometries;
-    s.textures = this.renderer.info.memory.textures;
-    this.windowStart = now;
-    this.windowFrames = this.windowCpu = 0;
+    this.startWindow(now);
     if (!this.opts.adaptive) return;
     const before = this.quality;
     this.quality = sampleQuality(before, s.fps);
@@ -288,6 +327,7 @@ export class Engine {
     this.camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.min(need, widest)));
     this.stepBack(Math.max(1, need / widest));
     this.camera.updateProjectionMatrix();
+    this.invalidate();
   }
 
   private stepBack(scale: number) {
@@ -303,8 +343,10 @@ export class Engine {
     fog.far *= ratio;
   }
 
-  private moveCamera(dt: number) {
+  /** Returns true while the camera is still on its way. */
+  private moveCamera(dt: number): boolean {
     const c = this.controls;
+    const gliding = this.glide !== null;
     if (this.glide) {
       const g = this.glide;
       g.t = this.reducedMotion ? 1 : Math.min(g.t + dt / 0.6, 1);
@@ -320,15 +362,17 @@ export class Engine {
       c.target.add(back);
       this.camera.position.add(back);
     }
-    c.update();
+    const turned = c.update();
     if (!Number.isFinite(this.camera.position.lengthSq())) {
       this.camera.position.copy(this.home.position);
       c.target.copy(this.home.target);
     }
+    return gliding || turned;
   }
 
   resetView() {
     this.glide = { position: this.home.position.clone(), target: this.home.target.clone(), t: 0 };
+    this.invalidate();
   }
 
   /** Turns the camera around its target (radians) or zooms by a factor. */
@@ -340,6 +384,7 @@ export class Engine {
     s.phi = MathUtils.clamp(s.phi + phi, 0.05, c.maxPolarAngle);
     s.radius = MathUtils.clamp(s.radius * zoom, c.minDistance, c.maxDistance);
     this.camera.position.copy(c.target).add(new Vector3().setFromSpherical(s));
+    this.invalidate();
   }
 
   setReducedMotion(on: boolean) {
