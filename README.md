@@ -1,5 +1,7 @@
 # Neural Frontier 3D
 
+**[Open the live site](https://neural-frontier-3d.vercel.app)**
+
 An interactive 3D machine-learning textbook. Eight ideas are eight places you can explore. Each has a guided lesson, a free-play sandbox and a quiz, and every picture is drawn from the real algorithm running in your browser.
 
 It is written for beginners: you see an idea and play with it before it gets a name, and the maths stays folded away until you ask for it.
