@@ -1,0 +1,40 @@
+{
+  "projects": [
+    {
+      "id": "neural-frontier-3d",
+      "title": "Neural Frontier 3D",
+      "tagline": "An interactive 3D machine-learning textbook",
+      "description": "Eight machine-learning ideas as places you can explore. Each has a guided lesson, a sandbox and a quiz, and every picture is drawn from the real algorithm running in the browser.",
+      "year": 2026,
+      "status": "complete",
+      "repo": "https://github.com/BiswasApurbo/neural-frontier-3d",
+      "demo": null,
+      "image": "docs/screenshots/home.png",
+      "screenshots": [
+        "docs/screenshots/home.png",
+        "docs/screenshots/neural-network.png",
+        "docs/screenshots/attention.png",
+        "docs/screenshots/clustering.png",
+        "docs/screenshots/reinforcement-learning.png"
+      ],
+      "stack": ["Next.js", "React", "TypeScript", "three.js", "Tailwind CSS", "Vitest", "Playwright"],
+      "tags": ["machine learning", "education", "3D", "visualisation", "accessibility"],
+      "highlights": [
+        "Eight algorithms written from scratch in pure TypeScript, from backpropagation to Q-learning",
+        "182 unit tests, plus browser tests on desktop and phone sizes",
+        "Flat 2D view, keyboard controls and automated accessibility checks for every module",
+        "Runs entirely in the browser with no backend"
+      ],
+      "modules": [
+        { "title": "Gradient Descent Valley", "route": "/learn/gradient-descent" },
+        { "title": "Neural Network Cathedral", "route": "/learn/neural-network" },
+        { "title": "Federated Archipelago", "route": "/learn/federated-learning" },
+        { "title": "Attention Observatory", "route": "/learn/attention" },
+        { "title": "Overfitting Garden", "route": "/learn/overfitting" },
+        { "title": "Clustering Islands", "route": "/learn/clustering" },
+        { "title": "Decision Boundary Terrain", "route": "/learn/decision-boundary" },
+        { "title": "Reinforcement Maze World", "route": "/learn/reinforcement-learning" }
+      ]
+    }
+  ]
+}
